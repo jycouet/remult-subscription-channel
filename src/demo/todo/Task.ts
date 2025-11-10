@@ -1,7 +1,15 @@
 import { Entity, Fields } from "remult";
+import { statusChange } from "../SubscriptionChannel/sub";
 
 @Entity<Task>("tasks", {
   allowApiCrud: true,
+  saved: async (e) => {
+    if (e.completed) {
+      statusChange.publish({
+        superInfo: "Task completed: " + e.title,
+      });
+    }
+  },
 })
 export class Task {
   @Fields.id()

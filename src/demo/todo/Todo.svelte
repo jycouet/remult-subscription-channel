@@ -2,6 +2,7 @@
   import { EntityError, repo } from "remult";
   import { Task } from "./Task";
   import Tile from "../Tile.svelte";
+  import { statusChange } from "../SubscriptionChannel/sub";
 
   let tasks: Task[] = $state([]);
   let hideCompleted = $state(false);
@@ -61,6 +62,13 @@
       tasks = tasks.filter((c) => c.id !== task.id);
     }
   };
+
+  let jsonMessage = $state("");
+  statusChange.subscribe((message) => {
+    jsonMessage = JSON.stringify(message, null, 2);
+    console.log("Status changed", message.superInfo);
+    // Call a backend method to refresh a big thing?
+  });
 </script>
 
 <Tile
@@ -111,4 +119,6 @@
       {hideCompleted ? "Show" : "Hide"} completed
     </button>
   </div>
+  <h3>Last Subscription Channel:</h3>
+  <pre>{jsonMessage}</pre>
 </Tile>
